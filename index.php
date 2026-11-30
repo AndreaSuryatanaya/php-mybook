@@ -139,8 +139,33 @@ if (isset($_POST['delete'])) {
 </head>
 
 <body>
+   <nav class="navbar md:navbar-expand bg-1 fg-2">
+      <div class="container-fluid">
+         <a class="navbar-brand" href="#">Mybook Apps</a>
+         <button class="btn-icon navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#navbarTopDrawer" aria-controls="navbarTopDrawer" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon" aria-hidden="true"></span>
+         </button>
+         <dialog class="drawer drawer-top" id="navbarTopDrawer" aria-labelledby="navbarTopDrawerLabel">
+            <div class="drawer-header">
+               <h5 class="drawer-title" id="navbarTopDrawerLabel">Menu</h5>
+               <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button>
+            </div>
+            <div class="drawer-body">
+               <ul class="navbar-nav ms-auto mb-2 md:mb-0 gap-4">
+                  <li class="nav-item">
+                     <span class="navbar-text">Halo, <?= $_SESSION['name'] ?></span>
+                  </li>
+                  <li class="nav-item">
+                     <a class="btn-subtle theme-danger" href="logout.php">Logout</a>
+                  </li>
+               </ul>
+            </div>
+         </dialog>
+      </div>
+   </nav>
+
    <div class="container">
-      <a href="logout.php">Logout</a>
+
       <h2 class="mt-8">Data mybook from database</h2>
       <a href="/create.php">Create new data</a>
 
