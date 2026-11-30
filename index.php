@@ -1,4 +1,10 @@
 <?php
+session_start();
+if (!isset($_SESSION['user_id'])) {
+   header('Location: login.php');
+   exit;
+}
+
 
 require_once "./db.php";
 $keyword = trim($_GET['q'] ?? '');
@@ -134,6 +140,7 @@ if (isset($_POST['delete'])) {
 
 <body>
    <div class="container">
+      <a href="logout.php">Logout</a>
       <h2 class="mt-8">Data mybook from database</h2>
       <a href="/create.php">Create new data</a>
 
