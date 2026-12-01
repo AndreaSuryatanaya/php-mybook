@@ -85,7 +85,8 @@ try {
          'SELECT mb.id,
                     mb.title,
                     mb.author,
-                    mc.category_name
+                    mc.category_name,
+                    mb.cover_url
              FROM mybook mb
              INNER JOIN mybook_category mc ON mb.category_id = mc.id
              ORDER BY mb.id DESC
@@ -166,6 +167,8 @@ if (isset($_POST['delete'])) {
 
    <div class="container">
 
+
+
       <h2 class="mt-8">Data mybook from database</h2>
       <a href="/create.php">Create new data</a>
 
@@ -178,9 +181,10 @@ if (isset($_POST['delete'])) {
 
       <table class="table table-hover mt-8">
          <thead>
-            <tr class="theme-accent">
+            <tr class="theme-accent align-middle text-center">
                <th scope="col">Id</th>
                <th scope="col">Title</th>
+               <th scope="col">Cover</th>
                <th scope="col">Author</th>
                <th scope="col">Category</th>
                <th scope="col">Action</th>
@@ -189,21 +193,33 @@ if (isset($_POST['delete'])) {
          <tbody>
             <?php $no = 1; ?>
             <?php foreach ($books as $book): ?>
-               <tr>
+               <tr class="align-middle text-center">
                   <td><?= $no++ ?></td>
                   <td><?= $book['title'] ?></td>
+                  <td>
+                     <?php if (!empty($book['cover_url'])): ?>
+                        <img
+                           src="<?= $book['cover_url'] ?>"
+                           alt="Cover <?= htmlspecialchars($book['title'], ENT_QUOTES, 'UTF-8') ?>"
+                           style="width: 70px; height: 90px; object-fit: cover;">
+                     <?php else: ?>
+                        Tidak ada cover
+                     <?php endif; ?>
+                  </td>
                   <td><?= $book['author'] ?></td>
                   <td><?= $book['category_name'] ?></td>
-                  <td class="d-flex gap-4 align-items-center">
-                     <button class="btn-subtle theme-accent">
-                        <a style="text-decoration: none;" href=" /update.php?id=<?= $book['id'] ?>">Edit</a>
-                     </button>
-                     <!-- Delete button -->
-                     <form action="" method="POST" onsubmit="return confirm('Yakin ingin menghapus buku ini?');">
-                        <input type="hidden" name="id" value="<?= (int)$book['id'] ?>">
-                        <button name=" delete" type="submit" class="btn-subtle theme-danger">Delete</button>
-                     </form>
-                     <!--  -->
+                  <td>
+                     <div class="d-flex gap-2 align-items-center">
+                        <button class="btn-subtle theme-accent">
+                           <a style="text-decoration: none;" href=" /update.php?id=<?= $book['id'] ?>">Edit</a>
+                        </button>
+                        <!-- Delete button -->
+                        <form action="" method="POST" onsubmit="return confirm('Yakin ingin menghapus buku ini?');">
+                           <input type="hidden" name="id" value="<?= (int)$book['id'] ?>">
+                           <button name=" delete" type="submit" class="btn-subtle theme-danger">Delete</button>
+                        </form>
+                        <!--  -->
+                     </div>
                   </td>
                </tr>
             <?php endforeach; ?>

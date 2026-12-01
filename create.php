@@ -6,6 +6,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 require_once "./db.php";
+require_once __DIR__ . '/upload.php';
 
 // GET ambil dari PARAMETER
 // $name = $_GET['name'];
@@ -48,6 +49,7 @@ if (isset($_POST['save']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
    $title = trim($_POST['title'] ?? '');
    $author = trim($_POST['author'] ?? '');
    $categoryId = $_POST['category_id'] ?? '';
+   $coverUrl = saveCoverUpload($_FILES['cover'] ?? []);
 
    if ($title === '' || $author === '') {
       $errorMessage = 'Judul buku dan penulis wajib diisi.';
@@ -57,8 +59,8 @@ if (isset($_POST['save']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
       try {
          $insertSql = "
-                INSERT INTO mybook (title, author, category_id)
-                VALUES (:title, :author, :category_id)
+                INSERT INTO mybook (title, author, category_id, cover_url)
+                VALUES (:title, :author, :category_id, :cover_url)
             ";
 
          $insertStmt = $pdo->prepare($insertSql);
@@ -66,6 +68,7 @@ if (isset($_POST['save']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
             ':title'       => $title,
             ':author'      => $author,
             ':category_id' => $categoryParam,
+            ':cover_url' => $coverUrl,
          ]);
 
          $successMessage = 'Data buku berhasil ditambahkan!';
@@ -102,7 +105,7 @@ if (isset($_POST['save']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
          </div>
       <?php endif; ?>
       <h2>Create data mybook</h2>
-      <form action="" method="POST" class="">
+      <form action="" method="POST" enctype="multipart/form-data">
          <div class="d-flex flex-column gap-3 w-25">
 
             <!-- <input type="text" name="title" placeholder="title"> -->
@@ -120,6 +123,14 @@ if (isset($_POST['save']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
                   </option>
                <?php endforeach; ?>
             </select>
+            <!-- Buku cover -->
+            <label for="cover" class="form-label">Cover buku</label>
+            <input
+               type="file"
+               class="form-control"
+               id="cover"
+               name="cover"
+               accept=".jpg,.jpeg,.png,.webp">
 
             <button name="save" class="btn-solid theme-accent">Save</button>
          </div>

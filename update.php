@@ -6,6 +6,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 require_once "./db.php";
+require_once "./upload.php";
 
 $id = $_GET['id'];
 // var_dump($id);
@@ -45,19 +46,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
    $author = $_POST['author'];
    $categoryId = $_POST['category_id'];
 
+   $oldCoverUrl = $book['cover_url'] ?? null;
+   $newCoverUrl = null;
+
+
    // var_dump($title, $author, $categoryId);
 
    // update ke database
+
+
    try {
-      $sqlUpdate = " UPDATE mybook SET title = :title, author = :author, category_id = :categoryId WHERE id= :id";
+      $newCoverUrl = saveCoverUpload($_FILES['cover'] ?? []);
+      $coverUrl = $newCoverUrl ?? $oldCoverUrl;
+
+      $sqlUpdate = "
+            UPDATE mybook
+            SET title = :title,
+               author = :author,
+               category_id = :categoryId,
+               cover_url = :coverUrl
+            WHERE id = :id
+         ";
       $stmt = $pdo->prepare($sqlUpdate);
 
       $stmt->execute([
          ':id' => (int)$id,
          ':title' => $title,
          ':author' => $author,
-         ':categoryId' => ($categoryId === '') ? null : (int) $categoryId
+         ':categoryId' => ($categoryId === '') ? null : (int) $categoryId,
+         ':coverUrl' => $coverUrl,
       ]);
+
+      // Hapus cover lama setelah database berhasil di-update
+      if ($newCoverUrl !== null) {
+         deleteCoverFile($oldCoverUrl);
+      }
 
       header('Location: index.php');
       exit;
@@ -96,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
       <h2>Update data mybook</h2>
-      <form action="" method="POST" class="">
+      <form action="" method="POST" enctype="multipart/form-data">
          <div class="d-flex flex-column gap-3 w-25">
 
             <!-- <input type="text" name="title" placeholder="title"> -->
@@ -126,6 +149,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                   </option>
                <?php endforeach; ?>
             </select>
+            <?php if (!empty($book['cover_url'])): ?>
+               <img
+                  src="<?= htmlspecialchars($book['cover_url'], ENT_QUOTES, 'UTF-8') ?>"
+                  alt="Cover buku"
+                  style="max-width: 150px;">
+            <?php endif; ?>
+            <label for="cover" class="form-label">Cover buku</label>
+            <input
+               type="file"
+               class="form-control"
+               id="cover"
+               name="cover"
+               accept=".jpg,.jpeg,.png,.webp">
 
             <button name="update" class="btn-solid theme-accent">Update</button>
          </div>
