@@ -22,6 +22,7 @@ function saveCoverUpload(array $file): ?string
    // 4. create mimeType
    $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
 
+
    // 5. ext file yang boleh
    $allowedTypes = [
       'image/jpeg' => 'jpg',
@@ -37,7 +38,7 @@ function saveCoverUpload(array $file): ?string
    // file di simpan
    $uploadDir = __DIR__ . '/uploads/covers';
 
-   // 6. pengecekan folder gagal dibuat
+   // 6. buat folder otomatis
    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
       throw new RuntimeException('Folder upload tidak dapat dibuat.');
    }

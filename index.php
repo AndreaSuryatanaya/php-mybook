@@ -7,6 +7,8 @@ if (!isset($_SESSION['user_id'])) {
 
 
 require_once "./db.php";
+
+
 $keyword = trim($_GET['q'] ?? '');
 $page = max(1, (int) ($_GET['page'] ?? 1));
 $limit = 5;
